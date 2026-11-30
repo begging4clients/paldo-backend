@@ -64,3 +64,13 @@ Login example: `{ "identity": "alex", "password": "<password>" }`
 | PATCH /accounts/:id/status | Admin    | status: active, frozen or closed                   | 404, 422 (balance not zero when closing) |
 
 Lookup returns `account_number`, `holder_name` and `bank` only. It does not return `account_id`.
+
+## Beneficiaries (customers only)
+
+| Method and path           | Body or query                                      | Success  | Errors                      |
+| ------------------------- | -------------------------------------------------- | -------- | --------------------------- |
+| GET /beneficiaries        | optional ?q= (name or nickname)                    | 200 list | 401, 403                    |
+| POST /beneficiaries       | name, account_number, bank_name; optional nickname | 201      | 400, 409 BENEFICIARY_EXISTS |
+| GET /beneficiaries/:id    | own record only                                    | 200      | 404 NOT_FOUND               |
+| PATCH /beneficiaries/:id  | any of the create fields                           | 200      | 400, 404, 409               |
+| DELETE /beneficiaries/:id | none                                               | 204      | 404                         |
