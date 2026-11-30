@@ -1,3 +1,4 @@
+import { writeFileSync } from 'fs';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -39,7 +40,13 @@ async function bootstrap() {
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swagger));
+
+  const document = SwaggerModule.createDocument(app, swagger);
+  // saved for Postman and the documentation
+  if (process.env.NODE_ENV === 'development') {
+    writeFileSync('./docs/openapi.json', JSON.stringify(document, null, 2));
+  }
+  SwaggerModule.setup('docs', app, document);
 
   await app.listen(Number(process.env.PORT) || 8000, '0.0.0.0');
 }
