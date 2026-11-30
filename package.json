@@ -5,6 +5,9 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+    "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "db:reset": "npm run typeorm -- schema:drop && npm run migration:run && npm run seed",
     "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts",
