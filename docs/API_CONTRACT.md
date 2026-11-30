@@ -100,3 +100,11 @@ Customers see only active billers.
 | GET /transfers/:id | :id is the transaction_id of your own transfer                                                                           | 200                      | 404 NOT_FOUND                                                                                                        |
 
 `recipient_bank` defaults to PALDO. Other banks are charged a 15.00 fee. For PALDO transfers, the saved recipient name is the real account holder's name.
+
+## Bill payments (customers only)
+
+| Method and path        | Body or query                                      | Success            | Errors                                                                                                                    |
+| ---------------------- | -------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| POST /bill-payments    | account_id, biller_id, account_reference, amount   | 201 receipt        | 400 VALIDATION_ERROR, 404 NOT_FOUND, 422 INVALID_REFERENCE, AMOUNT_OUT_OF_RANGE, ACCOUNT_NOT_ACTIVE or INSUFFICIENT_FUNDS |
+| GET /bill-payments     | ?page, limit                                       | 200 payments, meta | 400, 401, 403                                                                                                             |
+| GET /bill-payments/:id | :id is the transaction_id of your own bill payment | 200                | 404 NOT_FOUND                                                                                                             |
