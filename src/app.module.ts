@@ -13,6 +13,8 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { BeneficiariesModule } from './modules/beneficiaries/beneficiaries.module';
 import { BillsModule } from './modules/bills/bills.module';
+import { TransactionsModule } from './modules/transactions/transactions.module';
+import { TransfersModule } from './modules/transfers/transfers.module';
 // feature modules are imported here as you create them
 
 @Module({
@@ -26,7 +28,9 @@ import { BillsModule } from './modules/bills/bills.module';
     SettingsModule,
     AccountsModule,
     BeneficiariesModule,
-    BillsModule, // 100 req/min per IP
+    BillsModule,
+    TransactionsModule,
+    TransfersModule, // 100 req/min per IP
     // AuthModule, UsersModule, SettingsModule, AccountsModule, ...
   ],
   providers: [
