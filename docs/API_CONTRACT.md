@@ -90,3 +90,13 @@ Lookup returns `account_number`, `holder_name` and `bank` only. It does not retu
 | DELETE /billers/:id         | Admin    | none (204)                                                                                     | 404, 409 BILLER_IN_USE   |
 
 Customers see only active billers.
+
+## Transfers (customers only)
+
+| Method and path    | Body or query                                                                                                            | Success                  | Errors                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| POST /transfers    | source_account_id, recipient_account, recipient_name, amount (1 to 50000); optional recipient_bank, note, beneficiary_id | 201 receipt              | 400 VALIDATION_ERROR, 404 NOT_FOUND or ACCOUNT_NOT_FOUND, 422 SAME_ACCOUNT, ACCOUNT_NOT_ACTIVE or INSUFFICIENT_FUNDS |
+| GET /transfers     | ?page, limit                                                                                                             | 200 sent transfers, meta | 400, 401, 403                                                                                                        |
+| GET /transfers/:id | :id is the transaction_id of your own transfer                                                                           | 200                      | 404 NOT_FOUND                                                                                                        |
+
+`recipient_bank` defaults to PALDO. Other banks are charged a 15.00 fee. For PALDO transfers, the saved recipient name is the real account holder's name.
