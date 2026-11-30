@@ -74,3 +74,19 @@ Lookup returns `account_number`, `holder_name` and `bank` only. It does not retu
 | GET /beneficiaries/:id    | own record only                                    | 200      | 404 NOT_FOUND               |
 | PATCH /beneficiaries/:id  | any of the create fields                           | 200      | 400, 404, 409               |
 | DELETE /beneficiaries/:id | none                                               | 204      | 404                         |
+
+## Bill categories and billers (all need a login)
+
+| Method and path             | Access   | Body or query                                                                                  | Errors                   |
+| --------------------------- | -------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
+| GET /bill-categories        | Any user | none                                                                                           | 401                      |
+| POST /bill-categories       | Admin    | name; optional icon                                                                            | 400, 403, 409 CONFLICT   |
+| PATCH /bill-categories/:id  | Admin    | name, icon                                                                                     | 400, 404, 409            |
+| DELETE /bill-categories/:id | Admin    | none (204)                                                                                     | 404, 409 CATEGORY_IN_USE |
+| GET /billers                | Any user | optional ?category_id=                                                                         | 401                      |
+| GET /billers/:id            | Any user | none                                                                                           | 404                      |
+| POST /billers               | Admin    | category_id, name, reference_label, reference_pattern, min_amount, max_amount; optional status | 400, 403, 404            |
+| PATCH /billers/:id          | Admin    | any of the create fields                                                                       | 400, 404                 |
+| DELETE /billers/:id         | Admin    | none (204)                                                                                     | 404, 409 BILLER_IN_USE   |
+
+Customers see only active billers.
