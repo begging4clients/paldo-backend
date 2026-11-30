@@ -13,6 +13,7 @@ import {
 } from './dto/savings-goal.dto';
 import { GoalContribution } from './entities/goal-contribution.entity';
 import { SavingsGoal } from './entities/savings-goal.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class SavingsGoalsService {
@@ -20,6 +21,7 @@ export class SavingsGoalsService {
     private dataSource: DataSource,
     private ledger: LedgerService,
     private accounts: AccountsService,
+    private notifications: NotificationsService,
   ) {}
 
   async list(userId: number) {
@@ -87,6 +89,14 @@ export class SavingsGoalsService {
           SavingsGoal,
           { goal_id: goalId },
           { status: 'completed' },
+        );
+        await this.notifications.notify(
+          m,
+          userId,
+          'Goal completed',
+          `You reached your savings goal: ${goal.name}`,
+          'bell',
+          '/goals',
         );
       }
       return { contribution: tx, goal: await this.withProgress(goal, m) };

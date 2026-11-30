@@ -10,6 +10,8 @@ import { LedgerService } from '../transactions/ledger.service';
 import { BillersService } from './billers.service';
 import { CreateBillPaymentDto } from './dto/create-bill-payment.dto';
 import { BillPayment } from './entities/bill-payment.entity';
+import { peso } from '../../common/utils/peso';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class BillPaymentsService {
@@ -18,6 +20,7 @@ export class BillPaymentsService {
     private ledger: LedgerService,
     private accounts: AccountsService,
     private billers: BillersService,
+    private notifications: NotificationsService,
     @InjectRepository(Transaction) private txs: Repository<Transaction>,
   ) {}
 
@@ -64,6 +67,14 @@ export class BillPaymentsService {
         biller_id: biller.biller_id,
         account_reference: dto.account_reference,
       });
+      await this.notifications.notify(
+        m,
+        userId,
+        'Bill paid',
+        `You paid ${peso(amount)} to ${biller.name}`,
+        'bell',
+        '/history',
+      );
 
       return {
         transaction_id: tx.transaction_id,

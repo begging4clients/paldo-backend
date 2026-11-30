@@ -17,6 +17,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module';
 import { TransfersModule } from './modules/transfers/transfers.module';
 import { SavingsGoalsModule } from './modules/savings-goals/savings-goals.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -33,7 +34,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     TransactionsModule,
     TransfersModule,
     SavingsGoalsModule,
-    DashboardModule, // 100 req/min per IP
+    DashboardModule,
+    NotificationsModule, // 100 req/min per IP
     // AuthModule, UsersModule, SettingsModule, AccountsModule, ...
   ],
   providers: [

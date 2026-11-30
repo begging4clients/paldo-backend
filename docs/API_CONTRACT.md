@@ -31,7 +31,7 @@ Login example: `{ "identity": "alex", "password": "<password>" }`
 1. **Refresh token:** the backend supports it; the frontend does not use it yet. Local access tokens last 8 hours. The frontend should store `refresh_token` and call /auth/refresh once on a 401, then retry.
 2. **Field names:** request and error keys are snake_case. The frontend should map error keys `full_name` to `fullName` and `date_of_birth` to `dateOfBirth`.
 3. **Deposit and withdraw:** supported as simulated cash-in and cash-out.
-4. **Notifications:** supported (routes planned, Step 10.7).
+4. **Notifications:** supported.
 5. **CORS:** `http://localhost:3000` locally; the deployed frontend URL is still needed.
 6. **Phone format:** `09xxxxxxxxx` (11 digits).
 
@@ -141,3 +141,13 @@ Goals include `saved_amount` and `progress` (0 to 100). A goal completes when th
 | POST /withdrawals | account_id, amount | 201 cash-out receipt | 400, 404 NOT_FOUND, 422 ACCOUNT_NOT_ACTIVE or INSUFFICIENT_FUNDS |
 
 Amount is 1 to 50,000. No real money moves. The receipt has `transaction_id`, `reference_no`, `account_id`, `type`, `amount`, `balance_after`, `status` and `created_at`.
+
+## Notifications (any logged-in user, own records only)
+
+| Method and path              | Body                  | Success        | Errors   |
+| ---------------------------- | --------------------- | -------------- | -------- |
+| GET /notifications           | none                  | 200, latest 50 | 401      |
+| POST /notifications/read     | ids (1 to 50 numbers) | 204            | 400, 401 |
+| POST /notifications/read-all | none                  | 204            | 401      |
+
+Created when a user receives a PALDO transfer, pays a bill, or completes a savings goal.

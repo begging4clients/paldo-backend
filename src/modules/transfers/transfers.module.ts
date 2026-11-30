@@ -6,6 +6,7 @@ import { Transaction } from '../transactions/entities/transaction.entity';
 import { TransactionsModule } from '../transactions/transactions.module';
 import { TransfersController } from './transfers.controller';
 import { TransfersService } from './transfers.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { TransfersService } from './transfers.service';
     AccountsModule,
     BeneficiariesModule,
     TransactionsModule,
+    NotificationsModule,
   ],
   controllers: [TransfersController],
   providers: [TransfersService],

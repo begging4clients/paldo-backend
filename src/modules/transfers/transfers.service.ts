@@ -13,6 +13,8 @@ import { LedgerService } from '../transactions/ledger.service';
 import { User } from '../users/entities/user.entity';
 import { CreateTransferDto } from './dto/create-transfer.dto';
 import { Transfer } from './entities/transfer.entity';
+import { peso } from '../../common/utils/peso';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const EXTERNAL_FEE = 1500; // ₱15.00 in centavos
 
@@ -23,6 +25,7 @@ export class TransfersService {
     private ledger: LedgerService,
     private accounts: AccountsService,
     private beneficiaries: BeneficiariesService,
+    private notifications: NotificationsService,
     @InjectRepository(Transaction) private txs: Repository<Transaction>,
   ) {}
 
@@ -107,6 +110,14 @@ export class TransfersService {
           reference_no: `${ref}-C`,
           description: `Transfer from ${sender.full_name}`,
         });
+        await this.notifications.notify(
+          m,
+          dest.user_id,
+          'Money received',
+          `You received ${peso(amount)} from ${sender.full_name}`,
+          'bell',
+          '/history',
+        );
       }
 
       return {
