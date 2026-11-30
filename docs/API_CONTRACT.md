@@ -1,0 +1,41 @@
+# PALDO API Contract
+
+Base URL (local): `http://localhost:8000/api`
+
+## Response format
+
+Success: `{ "success": true, "data": {} }`
+
+Error: `{ "success": false, "error": { "statusCode": 400, "code": "VALIDATION_ERROR", "message": "...", "fields": {} } }`
+
+`fields` appears only for field errors. Any route can return 429 `TOO_MANY_REQUESTS`.
+Protected routes need `Authorization: Bearer <access_token>`.
+
+## Auth endpoints
+
+| Method and path            | Access    | Body                                                                         | Success                        | Errors                                                                                     |
+| -------------------------- | --------- | ---------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| POST /auth/register        | Public    | full_name, email, username, password; optional phone, date_of_birth, address | 201 session                    | 400 or 409 VALIDATION_ERROR                                                                |
+| POST /auth/login           | Public    | identity, password                                                           | 200 session                    | 400 VALIDATION_ERROR, 401 INVALID_CREDENTIALS, 423 ACCOUNT_LOCKED, 403 ACCOUNT_DEACTIVATED |
+| POST /auth/demo-login      | Public    | none                                                                         | 200 session                    | 404 NOT_FOUND, 423, 403                                                                    |
+| POST /auth/refresh         | Public    | refresh_token                                                                | 200 session                    | 400, 401 INVALID_REFRESH_TOKEN, 423, 403                                                   |
+| POST /auth/logout          | Logged in | optional refresh_token (none = all devices)                                  | 204                            | 401 UNAUTHENTICATED                                                                        |
+| POST /auth/forgot-password | Public    | email                                                                        | 200 message (no email is sent) | 400 VALIDATION_ERROR                                                                       |
+
+Session: `user`, `access_token`, `refresh_token`, `token_type`, `expires_at`
+
+Login example: `{ "identity": "alex", "password": "<password>" }`
+
+## Decisions (Nov 30, 2026)
+
+1. **Refresh token:** the backend supports it; the frontend does not use it yet. Local access tokens last 8 hours. The frontend should store `refresh_token` and call /auth/refresh once on a 401, then retry.
+2. **Field names:** request and error keys are snake_case. The frontend should map error keys `full_name` to `fullName` and `date_of_birth` to `dateOfBirth`.
+3. **Deposit and withdraw:** supported as simulated cash-in and cash-out (planned, Step 10).
+4. **Notifications:** supported (routes planned, Step 10.7).
+5. **CORS:** `http://localhost:3000` locally; the deployed frontend URL is still needed.
+6. **Phone format:** `09xxxxxxxxx` (11 digits).
+
+## Open items
+
+- Access token lifetime on the live server (default 15 minutes logs users out until the frontend refreshes tokens).
+- Deployed frontend URL.
