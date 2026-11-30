@@ -10,9 +10,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-
-const lower = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim().toLowerCase() : value;
+import { lower } from '../../../common/utils/transforms';
 
 export class RegisterDto {
   @ApiProperty({ example: 'Juan Dela Cruz' })
