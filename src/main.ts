@@ -1,38 +1,18 @@
 import { writeFileSync } from 'fs';
-import { NestFactory, Reflector } from '@nestjs/core';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { validationExceptionFactory } from './common/filters/validation.factory';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
-  app.setGlobalPrefix('api');
-  app.use(helmet());
+  configureApp(app);
 
   const origins = (process.env.CORS_ORIGINS ?? '')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
   app.enableCors({ origin: origins, credentials: true });
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true, // strip unknown fields
-      forbidNonWhitelisted: true, // ...and reject them with 400
-      transform: true, // turn "12" into 12 for @Param/@Query
-      exceptionFactory: validationExceptionFactory,
-    }),
-  );
-  app.useGlobalInterceptors(
-    new ClassSerializerInterceptor(app.get(Reflector)), // hides @Exclude() fields
-    new ResponseInterceptor(),
-  );
-  app.useGlobalFilters(new HttpExceptionFilter());
 
   const swagger = new DocumentBuilder()
     .setTitle('PALDO Digital Banking API')
