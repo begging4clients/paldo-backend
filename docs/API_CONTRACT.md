@@ -52,3 +52,15 @@ Login example: `{ "identity": "alex", "password": "<password>" }`
 | PATCH /users/:id/status     | Admin    | status: active, locked or deactivated                                      | 403, 404, 422 (own status)  |
 | GET /settings               | Any user | none                                                                       | 401                         |
 | PATCH /settings             | Any user | any of: notifications, security, display                                   | 400 VALIDATION_ERROR        |
+
+## Accounts (all need a login)
+
+| Method and path            | Access   | Body or query                                      | Errors                                   |
+| -------------------------- | -------- | -------------------------------------------------- | ---------------------------------------- |
+| GET /accounts              | Customer | none                                               | 401, 403                                 |
+| POST /accounts             | Customer | account_type: savings or checking (max 5 accounts) | 400, 422 UNPROCESSABLE                   |
+| GET /accounts/lookup       | Customer | ?account_number=                                   | 400, 404 ACCOUNT_NOT_FOUND               |
+| GET /accounts/:id          | Customer | own account only                                   | 404 NOT_FOUND                            |
+| PATCH /accounts/:id/status | Admin    | status: active, frozen or closed                   | 404, 422 (balance not zero when closing) |
+
+Lookup returns `account_number`, `holder_name` and `bank` only. It does not return `account_id`.

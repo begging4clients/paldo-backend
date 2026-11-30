@@ -10,6 +10,7 @@ import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { AccountsModule } from './modules/accounts/accounts.module';
 // feature modules are imported here as you create them
 
 @Module({
@@ -20,7 +21,8 @@ import { SettingsModule } from './modules/settings/settings.module';
     HealthModule,
     UsersModule,
     AuthModule,
-    SettingsModule, // 100 req/min per IP
+    SettingsModule,
+    AccountsModule, // 100 req/min per IP
     // AuthModule, UsersModule, SettingsModule, AccountsModule, ...
   ],
   providers: [
