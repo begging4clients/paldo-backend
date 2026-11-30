@@ -122,3 +122,13 @@ Customers see only active billers.
 | GET /savings-goals/:id/contributions  | none                                                              | 200 transactions          | 404                                                                     |
 
 Goals include `saved_amount` and `progress` (0 to 100). A goal completes when the saved amount reaches the target. The last contribution may exceed the target. Cancelling returns the saved amount to the funding account.
+
+## Transactions and dashboard (customers only)
+
+| Method and path       | Body or query                                                          | Success                | Errors        |
+| --------------------- | ---------------------------------------------------------------------- | ---------------------- | ------------- |
+| GET /transactions     | optional account_id, type, status, direction, from, to, q, page, limit | 200 transactions, meta | 400, 401, 403 |
+| GET /transactions/:id | own transaction only                                                   | 200 with details       | 404 NOT_FOUND |
+| GET /dashboard        | none                                                                   | 200 summary            | 401, 403      |
+
+`from` and `to` are YYYY-MM-DD and inclusive. The dashboard returns `total_balance` (closed accounts excluded), `accounts`, the 5 latest `recent_transactions` and `this_month` (`money_in`, `money_out`, `spending_by_type`). Monthly totals include savings goal movements and transfers between your own accounts.
