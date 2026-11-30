@@ -39,3 +39,16 @@ Login example: `{ "identity": "alex", "password": "<password>" }`
 
 - Access token lifetime on the live server (default 15 minutes logs users out until the frontend refreshes tokens).
 - Deployed frontend URL.
+
+## Profile, users and settings (all need a login)
+
+| Method and path             | Access   | Body or query                                                              | Errors                      |
+| --------------------------- | -------- | -------------------------------------------------------------------------- | --------------------------- |
+| GET /users/me (alias /me)   | Any user | none                                                                       | 401                         |
+| PATCH /users/me (alias /me) | Any user | full_name, email, phone, date_of_birth, address, avatar_url (all optional) | 400 or 409 VALIDATION_ERROR |
+| PATCH /users/me/password    | Any user | current_password, new_password (returns 204, logs out refresh sessions)    | 400 VALIDATION_ERROR        |
+| GET /users                  | Admin    | ?q, status, page, limit                                                    | 403 FORBIDDEN               |
+| GET /users/:id              | Admin    | none (includes accounts)                                                   | 403, 404                    |
+| PATCH /users/:id/status     | Admin    | status: active, locked or deactivated                                      | 403, 404, 422 (own status)  |
+| GET /settings               | Any user | none                                                                       | 401                         |
+| PATCH /settings             | Any user | any of: notifications, security, display                                   | 400 VALIDATION_ERROR        |

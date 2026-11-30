@@ -9,6 +9,7 @@ import { typeOrmOptions } from './config/typeorm.config';
 import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { SettingsModule } from './modules/settings/settings.module';
 // feature modules are imported here as you create them
 
 @Module({
@@ -18,7 +19,8 @@ import { AuthModule } from './modules/auth/auth.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     HealthModule,
     UsersModule,
-    AuthModule, // 100 req/min per IP
+    AuthModule,
+    SettingsModule, // 100 req/min per IP
     // AuthModule, UsersModule, SettingsModule, AccountsModule, ...
   ],
   providers: [
