@@ -15,6 +15,7 @@ import { BeneficiariesModule } from './modules/beneficiaries/beneficiaries.modul
 import { BillsModule } from './modules/bills/bills.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { TransfersModule } from './modules/transfers/transfers.module';
+import { SavingsGoalsModule } from './modules/savings-goals/savings-goals.module';
 // feature modules are imported here as you create them
 
 @Module({
@@ -30,7 +31,8 @@ import { TransfersModule } from './modules/transfers/transfers.module';
     BeneficiariesModule,
     BillsModule,
     TransactionsModule,
-    TransfersModule, // 100 req/min per IP
+    TransfersModule,
+    SavingsGoalsModule, // 100 req/min per IP
     // AuthModule, UsersModule, SettingsModule, AccountsModule, ...
   ],
   providers: [

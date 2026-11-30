@@ -108,3 +108,17 @@ Customers see only active billers.
 | POST /bill-payments    | account_id, biller_id, account_reference, amount   | 201 receipt        | 400 VALIDATION_ERROR, 404 NOT_FOUND, 422 INVALID_REFERENCE, AMOUNT_OUT_OF_RANGE, ACCOUNT_NOT_ACTIVE or INSUFFICIENT_FUNDS |
 | GET /bill-payments     | ?page, limit                                       | 200 payments, meta | 400, 401, 403                                                                                                             |
 | GET /bill-payments/:id | :id is the transaction_id of your own bill payment | 200                | 404 NOT_FOUND                                                                                                             |
+
+## Savings goals (customers only)
+
+| Method and path                       | Body or query                                                     | Success                   | Errors                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| GET /savings-goals                    | none                                                              | 200 list with progress    | 401, 403                                                                |
+| POST /savings-goals                   | account_id, name, target_amount; optional target_date, icon_color | 201 goal                  | 400, 404 NOT_FOUND, 422 ACCOUNT_NOT_ACTIVE                              |
+| GET /savings-goals/:id                | none                                                              | 200 goal                  | 404                                                                     |
+| PATCH /savings-goals/:id              | name, target_amount, target_date, icon_color                      | 200 goal                  | 400, 404, 422 GOAL_NOT_ACTIVE                                           |
+| DELETE /savings-goals/:id             | none (cancels and refunds)                                        | 200 cancelled goal        | 404, 422 GOAL_NOT_ACTIVE or ACCOUNT_NOT_ACTIVE                          |
+| POST /savings-goals/:id/contributions | amount (at least 1)                                               | 201 contribution and goal | 400, 404, 422 GOAL_NOT_ACTIVE, ACCOUNT_NOT_ACTIVE or INSUFFICIENT_FUNDS |
+| GET /savings-goals/:id/contributions  | none                                                              | 200 transactions          | 404                                                                     |
+
+Goals include `saved_amount` and `progress` (0 to 100). A goal completes when the saved amount reaches the target. The last contribution may exceed the target. Cancelling returns the saved amount to the funding account.
