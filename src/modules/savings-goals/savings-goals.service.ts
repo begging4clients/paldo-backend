@@ -48,10 +48,17 @@ export class SavingsGoalsService {
   }
 
   async update(userId: number, goalId: number, dto: UpdateGoalDto) {
+    // the frontend cancels a goal with PATCH { status: 'cancelled' }
+    if (dto.status === 'cancelled') return this.cancel(userId, goalId);
+
     const goal = await this.findOwned(userId, goalId);
     this.assertGoalActive(goal);
+    this.assertSameAccount(goal, dto.account_id);
 
-    const { target_amount, ...rest } = dto;
+    // account_id and status can't be edited, so they stay out of the update
+    const { target_amount, account_id, status, ...rest } = dto;
+    void account_id;
+    void status;
     const changes = defined({
       ...rest,
       target_amount: target_amount?.toFixed(2),
@@ -70,6 +77,7 @@ export class SavingsGoalsService {
     const { txId, goal } = await this.dataSource.transaction(async (m) => {
       const { goal, account } = await this.lockGoal(m, userId, goalId);
       this.assertGoalActive(goal);
+      this.assertSameAccount(goal, dto.account_id);
       this.ledger.assertActive(account);
 
       const tx = await this.ledger.post(m, account, {
@@ -201,6 +209,20 @@ export class SavingsGoalsService {
 
   private assertGoalActive(goal: SavingsGoal) {
     if (goal.status !== 'active') throw this.notActive();
+  }
+
+  private assertSameAccount(goal: SavingsGoal, accountId?: number | null) {
+    if (
+      accountId !== undefined &&
+      accountId !== null &&
+      accountId !== goal.account_id
+    ) {
+      throw new AppException(
+        422,
+        'UNPROCESSABLE',
+        'A goal always uses its own account.',
+      );
+    }
   }
 
   private notActive() {

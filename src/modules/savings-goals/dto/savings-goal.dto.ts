@@ -1,12 +1,8 @@
-import {
-  ApiProperty,
-  ApiPropertyOptional,
-  OmitType,
-  PartialType,
-} from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -51,10 +47,15 @@ export class CreateGoalDto {
   icon_color?: string;
 }
 
-export class UpdateGoalDto extends PartialType(
-  OmitType(CreateGoalDto, ['account_id'] as const),
-  { skipNullProperties: false },
-) {}
+// account_id is accepted (the frontend sends it) but can't change the account
+export class UpdateGoalDto extends PartialType(CreateGoalDto, {
+  skipNullProperties: false,
+}) {
+  @ApiPropertyOptional({ enum: ['cancelled'] })
+  @IsOptional()
+  @IsIn(['cancelled'])
+  status?: 'cancelled';
+}
 
 export class ContributeDto {
   @ApiProperty({ example: 400 })
@@ -62,4 +63,10 @@ export class ContributeDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(1)
   amount!: number;
+
+  // sent by the frontend; must be the goal's own account
+  @ApiPropertyOptional({ example: 2 })
+  @IsOptional()
+  @IsInt()
+  account_id?: number;
 }

@@ -150,4 +150,28 @@ describe('PALDO API (e2e)', () => {
       .expect(201);
     expect((res.body as Body).data.transaction.type).toBe('deposit');
   });
+
+  it('creates, funds and cancels a goal the way the frontend does', async () => {
+    const made = await api()
+      .post('/api/savings-goals')
+      .auth(alex, bearer)
+      .send({ account_id: accountId, name: 'Trip', target_amount: '1000.00' })
+      .expect(201);
+    const id = (made.body as Body).data.goal_id;
+
+    const paid = await api()
+      .post(`/api/savings-goals/${id}/contributions`)
+      .auth(alex, bearer)
+      .send({ account_id: accountId, amount: '100.00' })
+      .expect(201);
+    expect((paid.body as Body).data.transaction.type).toBe('goal_contribution');
+    expect((paid.body as Body).data.goal.saved_amount).toBe('100.00');
+
+    const cancelled = await api()
+      .patch(`/api/savings-goals/${id}`)
+      .auth(alex, bearer)
+      .send({ status: 'cancelled' })
+      .expect(200);
+    expect((cancelled.body as Body).data.status).toBe('cancelled');
+  });
 });
