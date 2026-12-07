@@ -179,18 +179,20 @@ export class AuthService {
   }
 
   private async issueSession(userId: number, role: string, meta: ClientMeta) {
-    const access_token = await this.jwt.signAsync({ sub: userId, role });
     const refresh_token = randomBytes(48).toString('hex');
     const days = Number(this.config.get('REFRESH_TOKEN_DAYS')) || 7;
 
-    await this.sessions.insert({
+    // save the session first: its id goes inside the access token as "sid"
+    const inserted = await this.sessions.insert({
       user_id: userId,
       refresh_token_hash: sha256(refresh_token),
       ip_address: meta.ip?.slice(0, 45) ?? null,
       user_agent: meta.userAgent?.slice(0, 255) ?? null,
       expires_at: new Date(Date.now() + days * 86_400_000),
     });
+    const sid = (inserted.identifiers[0] as { session_id: number }).session_id;
 
+    const access_token = await this.jwt.signAsync({ sub: userId, role, sid });
     const { exp } = this.jwt.decode<{ exp: number }>(access_token);
     return {
       user: await this.usersService.profile(userId),
