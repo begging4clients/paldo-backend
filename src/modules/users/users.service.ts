@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { DataSource, IsNull, Repository } from 'typeorm';
+import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { paginate } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
 import { Account } from '../accounts/entities/account.entity';
@@ -69,6 +69,7 @@ export class UsersService {
 
   async changePassword(
     userId: number,
+    sessionId: number,
     dto: ChangePasswordDto,
     frontendStyle = false,
   ) {
@@ -95,10 +96,14 @@ export class UsersService {
         { user_id: userId },
         { last_password_change: new Date() },
       );
-      // log out everywhere
+      // log out every other device; the one changing the password stays signed in
       await m.update(
         UserSession,
-        { user_id: userId, revoked_at: IsNull() },
+        {
+          user_id: userId,
+          revoked_at: IsNull(),
+          session_id: Not(sessionId),
+        },
         { revoked_at: new Date() },
       );
     });

@@ -24,7 +24,7 @@ export class MeController {
   @Patch('users/me/password')
   @HttpCode(204)
   changePassword(@CurrentUser() u: AuthUser, @Body() dto: ChangePasswordDto) {
-    return this.users.changePassword(u.userId, dto);
+    return this.users.changePassword(u.userId, u.sessionId, dto);
   }
 
   // the frontend's version: 200 with the new date, 422 for a wrong password
@@ -34,7 +34,7 @@ export class MeController {
     @CurrentUser() u: AuthUser,
     @Body() dto: ChangePasswordDto,
   ) {
-    await this.users.changePassword(u.userId, dto, true);
+    await this.users.changePassword(u.userId, u.sessionId, dto, true);
     const profile = await this.users.profile(u.userId);
     return { last_password_change: profile.last_password_change };
   }
