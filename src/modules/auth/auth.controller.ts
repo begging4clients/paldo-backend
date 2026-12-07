@@ -6,13 +6,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
-import {
-  ForgotPasswordDto,
-  LoginDto,
-  LogoutDto,
-  RefreshDto,
-  RegisterDto,
-} from './dto';
+import { ForgotPasswordDto, LoginDto, RefreshDto, RegisterDto } from './dto';
 
 const meta = (req: Request) => ({
   ip: req.ip,
@@ -55,8 +49,8 @@ export class AuthController {
   @ApiBearerAuth()
   @Post('logout')
   @HttpCode(204)
-  logout(@CurrentUser() user: AuthUser, @Body() dto: LogoutDto) {
-    return this.auth.logout(user.userId, dto.refresh_token);
+  logout(@CurrentUser() user: AuthUser) {
+    return this.auth.logout(user.userId, user.sessionId);
   }
 
   @Public()

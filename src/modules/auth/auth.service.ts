@@ -140,15 +140,12 @@ export class AuthService {
     return this.issueSession(session.user_id, session.user.role.name, meta);
   }
 
-  async logout(userId: number, refreshToken?: string) {
-    const where = refreshToken
-      ? {
-          user_id: userId,
-          refresh_token_hash: sha256(refreshToken),
-          revoked_at: IsNull(),
-        }
-      : { user_id: userId, revoked_at: IsNull() }; // no token sent = log out every device
-    await this.sessions.update(where, { revoked_at: new Date() });
+  async logout(userId: number, sessionId: number) {
+    // only the device that is logging out; other devices stay signed in
+    await this.sessions.update(
+      { session_id: sessionId, user_id: userId, revoked_at: IsNull() },
+      { revoked_at: new Date() },
+    );
   }
 
   forgotPassword() {
