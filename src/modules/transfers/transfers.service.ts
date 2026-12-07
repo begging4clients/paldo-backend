@@ -35,7 +35,7 @@ export class TransfersService {
     const demoOtp = process.env.DEMO_OTP;
     if (demoOtp && dto.otp !== demoOtp) {
       throw new AppException(422, 'INVALID_OTP', 'The code is incorrect.', {
-        otp: 'Enter the 6-digit code.',
+        otp: 'That code is incorrect. Please try again.',
       });
     }
 
