@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { IsInt, IsNumber, Max, Min } from 'class-validator';
 
 export class CashDto {
@@ -7,6 +8,7 @@ export class CashDto {
   account_id!: number;
 
   @ApiProperty({ example: 1000 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(1)
   @Max(50000)

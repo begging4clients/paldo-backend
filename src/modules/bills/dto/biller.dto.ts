@@ -50,11 +50,13 @@ export class CreateBillerDto {
   reference_pattern!: string;
 
   @ApiProperty({ example: 1 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   min_amount!: number;
 
   @ApiProperty({ example: 50000 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   max_amount!: number;

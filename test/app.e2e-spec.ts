@@ -118,4 +118,11 @@ describe('PALDO API (e2e)', () => {
       .expect(200);
     await api().delete(url).auth(alex, bearer).expect(204);
   });
+
+  it('accepts amounts sent as strings', () =>
+    api()
+      .post('/api/transfers')
+      .auth(alex, bearer)
+      .send({ ...maria, source_account_id: accountId, amount: '10.00' })
+      .expect(201));
 });

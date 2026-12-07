@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsInt, IsNumber, IsPositive, IsString, Length } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) =>
@@ -21,6 +21,7 @@ export class CreateBillPaymentDto {
   account_reference!: string;
 
   @ApiProperty({ example: 500 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   amount!: number;

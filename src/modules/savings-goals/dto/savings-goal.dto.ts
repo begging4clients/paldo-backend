@@ -4,7 +4,7 @@ import {
   OmitType,
   PartialType,
 } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
   IsInt,
@@ -33,6 +33,7 @@ export class CreateGoalDto {
   name!: string;
 
   @ApiProperty({ example: 1000 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   @Max(999999999)
@@ -57,6 +58,7 @@ export class UpdateGoalDto extends PartialType(
 
 export class ContributeDto {
   @ApiProperty({ example: 400 })
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(1)
   amount!: number;
