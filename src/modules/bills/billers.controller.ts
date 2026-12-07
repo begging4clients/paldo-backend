@@ -23,34 +23,34 @@ import {
 
 @ApiTags('Billers')
 @ApiBearerAuth()
-@Controller('billers')
+@Controller()
 export class BillersController {
   constructor(private svc: BillersService) {}
 
-  @Get()
+  @Get(['billers', 'admin/billers'])
   list(@CurrentUser() u: AuthUser, @Query() dto: ListBillersDto) {
     return this.svc.listBillers(u.role, dto);
   }
 
-  @Get(':id')
+  @Get(['billers/:id', 'admin/billers/:id'])
   one(@CurrentUser() u: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.svc.findBiller(id, u.role);
   }
 
   @Roles('admin')
-  @Post()
+  @Post(['billers', 'admin/billers'])
   create(@Body() dto: CreateBillerDto) {
     return this.svc.createBiller(dto);
   }
 
   @Roles('admin')
-  @Patch(':id')
+  @Patch(['billers/:id', 'admin/billers/:id'])
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBillerDto) {
     return this.svc.updateBiller(id, dto);
   }
 
   @Roles('admin')
-  @Delete(':id')
+  @Delete(['billers/:id', 'admin/billers/:id'])
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.svc.removeBiller(id);

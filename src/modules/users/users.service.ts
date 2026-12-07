@@ -67,14 +67,23 @@ export class UsersService {
     return this.profile(userId);
   }
 
-  async changePassword(userId: number, dto: ChangePasswordDto) {
+  async changePassword(
+    userId: number,
+    dto: ChangePasswordDto,
+    frontendStyle = false,
+  ) {
     const user = await this.users.findOneByOrFail({ user_id: userId });
     if (!(await bcrypt.compare(dto.current_password, user.password_hash))) {
-      throw this.fieldError(
-        400,
-        'current_password',
-        'Current password is incorrect.',
-      );
+      // the frontend expects 422 INVALID_PASSWORD; the original route keeps 400
+      throw frontendStyle
+        ? new AppException(422, 'INVALID_PASSWORD', 'Incorrect password.', {
+            current_password: 'Current password is incorrect.',
+          })
+        : this.fieldError(
+            400,
+            'current_password',
+            'Current password is incorrect.',
+          );
     }
     const rounds = Number(process.env.BCRYPT_ROUNDS) || 10;
     const password_hash = await bcrypt.hash(dto.new_password, rounds);

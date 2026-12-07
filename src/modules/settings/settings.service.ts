@@ -12,10 +12,12 @@ const strip = (row: object) =>
     Object.entries(row).filter(([key]) => key !== 'user_id' && key !== 'user'),
   );
 
-// keeps only the fields that were actually sent
+// keeps only the fields that were actually sent (null and undefined are skipped)
 const defined = <T extends object>(patch?: T) =>
   Object.fromEntries(
-    Object.entries(patch ?? {}).filter(([, value]) => value !== undefined),
+    Object.entries(patch ?? {}).filter(
+      ([, value]) => value !== undefined && value !== null,
+    ),
   ) as Partial<T>;
 
 @Injectable()

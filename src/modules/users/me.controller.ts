@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Patch } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
@@ -25,5 +25,17 @@ export class MeController {
   @HttpCode(204)
   changePassword(@CurrentUser() u: AuthUser, @Body() dto: ChangePasswordDto) {
     return this.users.changePassword(u.userId, dto);
+  }
+
+  // the frontend's version: 200 with the new date, 422 for a wrong password
+  @Post('me/change-password')
+  @HttpCode(200)
+  async changePasswordForFrontend(
+    @CurrentUser() u: AuthUser,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    await this.users.changePassword(u.userId, dto, true);
+    const profile = await this.users.profile(u.userId);
+    return { last_password_change: profile.last_password_change };
   }
 }

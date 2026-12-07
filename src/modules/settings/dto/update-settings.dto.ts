@@ -10,6 +10,9 @@ import {
 
 // may be left out, but may not be null
 const Optional = () => ValidateIf((_, value) => value !== undefined);
+// may be left out or null (null is ignored)
+const OptionalOrNull = () =>
+  ValidateIf((_, value) => value !== undefined && value !== null);
 
 export class NotificationsPatch {
   @ApiPropertyOptional() @Optional() @IsBoolean() email_enabled?: boolean;
@@ -28,14 +31,17 @@ export class SecurityPatch {
 
 export class DisplayPatch {
   @ApiPropertyOptional()
-  @Optional()
+  @OptionalOrNull()
   @IsIn(['light', 'dark', 'system'])
   theme?: 'light' | 'dark' | 'system';
 
-  @ApiPropertyOptional() @Optional() @IsBoolean() balance_hidden?: boolean;
+  @ApiPropertyOptional()
+  @OptionalOrNull()
+  @IsBoolean()
+  balance_hidden?: boolean;
 
   @ApiPropertyOptional()
-  @Optional()
+  @OptionalOrNull()
   @IsIn(['en', 'fil'])
   language?: 'en' | 'fil';
 }

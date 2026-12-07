@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -45,6 +46,16 @@ export class BeneficiariesController {
 
   @Patch(':id')
   update(
+    @CurrentUser() u: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateBeneficiaryDto,
+  ) {
+    return this.svc.update(u.userId, id, dto);
+  }
+
+  // the frontend edits with PUT; same behaviour as PATCH
+  @Put(':id')
+  replace(
     @CurrentUser() u: AuthUser,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateBeneficiaryDto,
