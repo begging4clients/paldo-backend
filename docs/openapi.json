@@ -3740,6 +3740,15 @@
           },
           "beneficiary_id": {
             "type": "number"
+          },
+          "recipient_account_id": {
+            "type": "number",
+            "nullable": true
+          },
+          "otp": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "123456"
           }
         },
         "required": [

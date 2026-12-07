@@ -54,4 +54,16 @@ export class CreateTransferDto {
   @IsOptional()
   @IsInt()
   beneficiary_id?: number;
+
+  // sent by the frontend's lookup; accepted but not used (the number decides)
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  recipient_account_id?: number | null;
+
+  // simulated one-time code; checked only when DEMO_OTP is set on the server
+  @ApiPropertyOptional({ example: '123456' })
+  @IsOptional()
+  @Matches(/^\d{6}$/, { message: 'Enter the 6-digit code.' })
+  otp?: string;
 }

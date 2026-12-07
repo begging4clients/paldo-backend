@@ -31,6 +31,14 @@ export class TransfersService {
   ) {}
 
   async create(userId: number, dto: CreateTransferDto) {
+    // simulated one-time code: only enforced when DEMO_OTP is set
+    const demoOtp = process.env.DEMO_OTP;
+    if (demoOtp && dto.otp !== demoOtp) {
+      throw new AppException(422, 'INVALID_OTP', 'The code is incorrect.', {
+        otp: 'Enter the 6-digit code.',
+      });
+    }
+
     const bank = dto.recipient_bank ?? 'PALDO';
     const internal = bank.toUpperCase() === 'PALDO';
     if (dto.beneficiary_id) {
