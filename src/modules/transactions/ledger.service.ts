@@ -51,6 +51,7 @@ export class LedgerService {
         422,
         'INSUFFICIENT_FUNDS',
         'Not enough balance for this transaction.',
+        { amount: 'Not enough balance.' },
       );
     }
     acc.balance = fromCents(next);

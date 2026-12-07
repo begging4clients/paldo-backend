@@ -74,8 +74,9 @@ export class BeneficiariesService {
   private duplicate() {
     return new AppException(
       409,
-      'BENEFICIARY_EXISTS',
+      'DUPLICATE_BENEFICIARY',
       'You already saved this recipient.',
+      { account_number: 'You already saved this account.' },
     );
   }
 }

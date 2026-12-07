@@ -20,7 +20,7 @@ export class CreateBeneficiaryDto {
   nickname?: string;
 
   @ApiProperty({ example: '1024783456001234' })
-  @Matches(/^\d{10,16}$/, { message: 'Account number must be 10–16 digits.' })
+  @Matches(/^\d{8,16}$/, { message: 'Account number must be 8–16 digits.' })
   account_number!: string;
 
   @ApiProperty({ example: 'PALDO' })

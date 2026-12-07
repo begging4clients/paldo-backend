@@ -21,7 +21,7 @@ export class CreateTransferDto {
   source_account_id!: number;
 
   @ApiProperty({ example: '1024783456001234' })
-  @Matches(/^\d{10,16}$/, { message: 'Account number must be 10–16 digits.' })
+  @Matches(/^\d{8,16}$/, { message: 'Account number must be 8–16 digits.' })
   recipient_account!: string;
 
   @ApiProperty({ example: 'Maria Santos' })

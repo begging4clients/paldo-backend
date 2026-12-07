@@ -29,8 +29,8 @@ export class UpdateProfileDto {
 
   @ApiPropertyOptional({ example: '09171234567' })
   @IsOptional()
-  @Matches(/^09\d{9}$/, {
-    message: 'Use an 11-digit PH mobile number (09xxxxxxxxx).',
+  @Matches(/^[0-9+()\-\s]{7,20}$/, {
+    message: 'Enter a valid phone number (7–20 digits, spaces, + or -).',
   })
   phone?: string;
 
