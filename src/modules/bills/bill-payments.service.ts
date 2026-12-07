@@ -7,6 +7,7 @@ import { toCents } from '../../common/utils/money';
 import { AccountsService } from '../accounts/accounts.service';
 import { Transaction } from '../transactions/entities/transaction.entity';
 import { LedgerService } from '../transactions/ledger.service';
+import { fetchReceipt } from '../transactions/transaction.serializer';
 import { BillersService } from './billers.service';
 import { CreateBillPaymentDto } from './dto/create-bill-payment.dto';
 import { BillPayment } from './entities/bill-payment.entity';
@@ -49,7 +50,7 @@ export class BillPaymentsService {
       );
     }
 
-    return this.dataSource.transaction(async (m) => {
+    const txId = await this.dataSource.transaction(async (m) => {
       // ownership check, then lock before touching the balance
       await this.accounts.findOwned(userId, dto.account_id, m);
       const locked = await this.ledger.lock(m, [dto.account_id]);
@@ -76,21 +77,10 @@ export class BillPaymentsService {
         '/history',
       );
 
-      return {
-        transaction_id: tx.transaction_id,
-        reference_no: tx.reference_no,
-        amount: tx.amount,
-        balance_after: tx.balance_after,
-        status: tx.status,
-        biller: {
-          biller_id: biller.biller_id,
-          name: biller.name,
-          category: biller.category.name,
-        },
-        account_reference: dto.account_reference,
-        created_at: tx.created_at,
-      };
+      return tx.transaction_id;
     });
+
+    return { transaction: await fetchReceipt(this.dataSource.manager, txId) };
   }
 
   async list(userId: number, p: PaginationDto) {

@@ -3,13 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { paginate, PaginationDto } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
-import { mask, referenceNo } from '../../common/utils/generators';
+import { referenceNo } from '../../common/utils/generators';
 import { toCents } from '../../common/utils/money';
 import { AccountsService } from '../accounts/accounts.service';
 import { Account } from '../accounts/entities/account.entity';
 import { BeneficiariesService } from '../beneficiaries/beneficiaries.service';
 import { Transaction } from '../transactions/entities/transaction.entity';
 import { LedgerService } from '../transactions/ledger.service';
+import { fetchReceipt } from '../transactions/transaction.serializer';
 import { User } from '../users/entities/user.entity';
 import { CreateTransferDto } from './dto/create-transfer.dto';
 import { Transfer } from './entities/transfer.entity';
@@ -36,7 +37,7 @@ export class TransfersService {
       await this.beneficiaries.findOwned(userId, dto.beneficiary_id);
     }
 
-    return this.dataSource.transaction(async (m) => {
+    const txId = await this.dataSource.transaction(async (m) => {
       const src = await this.accounts.findOwned(
         userId,
         dto.source_account_id,
@@ -120,19 +121,11 @@ export class TransfersService {
         );
       }
 
-      return {
-        transaction_id: debit.transaction_id,
-        reference_no: debit.reference_no,
-        amount: debit.amount,
-        fee: debit.fee,
-        balance_after: debit.balance_after,
-        status: debit.status,
-        recipient_name: destName,
-        recipient_account: mask(dto.recipient_account),
-        recipient_bank: recipientBank,
-        created_at: debit.created_at,
-      };
+      return debit.transaction_id;
     });
+
+    // read after the commit, so the row is visible
+    return { transaction: await fetchReceipt(this.dataSource.manager, txId) };
   }
 
   async list(userId: number, p: PaginationDto) {

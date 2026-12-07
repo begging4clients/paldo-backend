@@ -6,6 +6,7 @@ import { fromCents, toCents } from '../../common/utils/money';
 import { AccountsService } from '../accounts/accounts.service';
 import { Transaction } from '../transactions/entities/transaction.entity';
 import { LedgerService } from '../transactions/ledger.service';
+import { fetchReceipt } from '../transactions/transaction.serializer';
 import {
   ContributeDto,
   CreateGoalDto,
@@ -66,7 +67,7 @@ export class SavingsGoalsService {
   }
 
   async contribute(userId: number, goalId: number, dto: ContributeDto) {
-    return this.dataSource.transaction(async (m) => {
+    const { txId, goal } = await this.dataSource.transaction(async (m) => {
       const { goal, account } = await this.lockGoal(m, userId, goalId);
       this.assertGoalActive(goal);
       this.ledger.assertActive(account);
@@ -99,8 +100,16 @@ export class SavingsGoalsService {
           '/goals',
         );
       }
-      return { contribution: tx, goal: await this.withProgress(goal, m) };
+      return {
+        txId: tx.transaction_id,
+        goal: await this.withProgress(goal, m),
+      };
     });
+
+    return {
+      transaction: await fetchReceipt(this.dataSource.manager, txId),
+      goal,
+    };
   }
 
   async cancel(userId: number, goalId: number) {

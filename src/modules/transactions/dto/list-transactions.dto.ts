@@ -6,9 +6,10 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
-import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 const TYPES = [
   'deposit',
@@ -20,7 +21,24 @@ const TYPES = [
 const STATUSES = ['pending', 'completed', 'failed', 'reversed'];
 const DIRECTIONS = ['debit', 'credit'];
 
-export class ListTransactionsDto extends PaginationDto {
+export class ListTransactionsDto {
+  @ApiPropertyOptional({ description: 'Leave out to get all rows' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({
+    description: 'Leave out to get all rows (max 100 when paging)',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
   @ApiPropertyOptional()
   @IsOptional()
   @Type(() => Number)

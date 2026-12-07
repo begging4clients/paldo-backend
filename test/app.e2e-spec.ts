@@ -85,7 +85,7 @@ describe('PALDO API (e2e)', () => {
       .auth(alex, bearer)
       .send({ ...maria, source_account_id: accountId, amount: 1500 })
       .expect(201);
-    expect((res.body as Body).data.balance_after).toBe('46750.75');
+    expect((res.body as Body).data.transaction.balance_after).toBe('46750.75');
   });
 
   it('refuses an overdraft and keeps the balance', async () => {

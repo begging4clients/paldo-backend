@@ -5,6 +5,7 @@ import { paginate } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
 import { ListTransactionsDto } from './dto/list-transactions.dto';
 import { Transaction } from './entities/transaction.entity';
+import { toApiTransaction } from './transaction.serializer';
 
 @Injectable()
 export class TransactionsService {
@@ -13,11 +14,22 @@ export class TransactionsService {
   ) {}
 
   async list(userId: number, f: ListTransactionsDto) {
+    // no page or limit sent: return everything (capped at 1000)
+    const paged = f.page !== undefined || f.limit !== undefined;
+    const page = f.page ?? 1;
+    const limit = f.limit ?? (paged ? 20 : 1000);
+
     const qb = this.ownTransactions(userId)
+      .leftJoinAndSelect('t.transfer', 'tr')
+      .leftJoinAndSelect('t.bill_payment', 'bp')
+      .leftJoinAndSelect('bp.biller', 'b')
+      .leftJoinAndSelect('b.category', 'c')
+      .leftJoinAndSelect('t.goal_contribution', 'gc')
+      .leftJoinAndSelect('gc.goal', 'g')
       .orderBy('t.created_at', 'DESC')
       .addOrderBy('t.transaction_id', 'DESC')
-      .skip((f.page - 1) * f.limit)
-      .take(f.limit);
+      .skip((page - 1) * limit)
+      .take(limit);
 
     if (f.account_id) {
       qb.andWhere('t.account_id = :acc', { acc: f.account_id });
@@ -40,7 +52,7 @@ export class TransactionsService {
     }
 
     const [rows, total] = await qb.getManyAndCount();
-    return paginate(rows, total, f);
+    return paginate(rows.map(toApiTransaction), total, { page, limit });
   }
 
   async detail(userId: number, id: number) {
@@ -48,6 +60,7 @@ export class TransactionsService {
       .leftJoinAndSelect('t.transfer', 'tr')
       .leftJoinAndSelect('t.bill_payment', 'bp')
       .leftJoinAndSelect('bp.biller', 'b')
+      .leftJoinAndSelect('b.category', 'c')
       .leftJoinAndSelect('t.goal_contribution', 'gc')
       .leftJoinAndSelect('gc.goal', 'g')
       .andWhere('t.transaction_id = :id', { id })
@@ -55,7 +68,7 @@ export class TransactionsService {
     if (!found) {
       throw new AppException(404, 'NOT_FOUND', 'Transaction not found.');
     }
-    return found;
+    return toApiTransaction(found);
   }
 
   // only the user's own accounts, with just the number and type (no balance)
