@@ -69,6 +69,14 @@
     {
       "key": "categoryId",
       "value": ""
+    },
+    {
+      "key": "futureDate",
+      "value": ""
+    },
+    {
+      "key": "sessionId",
+      "value": ""
     }
   ],
   "item": [
@@ -365,6 +373,131 @@
               }
             }
           ]
+        },
+        {
+          "name": "Change password (wrong current)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"current_password\":\"wrong-password\",\"new_password\":\"Demo@54321\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('INVALID_PASSWORD', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_PASSWORD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change password (same as current)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"current_password\":\"Demo@12345\",\"new_password\":\"Demo@12345\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('new_password field error', () => pm.expect(pm.response.json().error.fields.new_password).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notification preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me/notification-preferences"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Security settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me/security"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me/settings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -488,7 +621,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 409', () => pm.response.to.have.status(409));",
-                  "pm.test('BENEFICIARY_EXISTS', () => pm.expect(pm.response.json().error.code).to.eql('BENEFICIARY_EXISTS'));"
+                  "pm.test('DUPLICATE_BENEFICIARY', () => pm.expect(pm.response.json().error.code).to.eql('DUPLICATE_BENEFICIARY'));"
                 ]
               }
             }
@@ -597,7 +730,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('receipt is wrapped in transaction', () => pm.expect(pm.response.json().data.transaction).to.have.property('balance_after'));"
                 ]
               }
             }
@@ -630,7 +764,144 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('receipt is wrapped in transaction', () => pm.expect(pm.response.json().data.transaction).to.have.property('balance_after'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deposit (account route)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts/{{accountId}}/deposit",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":100,\"description\":\"Postman deposit\",\"password\":\"Demo@12345\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('receipt is wrapped in transaction', () => pm.expect(pm.response.json().data.transaction).to.have.property('transaction_id'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deposit wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts/{{accountId}}/deposit",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":100,\"password\":\"wrong-password\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('INVALID_PASSWORD', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_PASSWORD'));",
+                  "pm.test('password field error', () => pm.expect(pm.response.json().error.fields.password).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Withdraw (account route)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts/{{accountId}}/withdraw",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":50,\"description\":\"Postman withdrawal\",\"password\":\"Demo@12345\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer wrong OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transfers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":1,\"otp\":\"000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('INVALID_OTP', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_OTP'));"
                 ]
               }
             }
@@ -649,7 +920,7 @@
             "url": "{{baseUrl}}/transfers",
             "body": {
               "mode": "raw",
-              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":1}",
+              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":1,\"otp\":\"123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -664,7 +935,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
-                  "if (pm.response.json().success) pm.collectionVariables.set('transferId', pm.response.json().data.transaction_id);"
+                  "const tx = pm.response.json().data.transaction;",
+                  "pm.test('receipt is wrapped in transaction', () => pm.expect(tx).to.have.property('transaction_id'));",
+                  "pm.collectionVariables.set('transferId', tx.transaction_id);"
                 ]
               }
             }
@@ -702,7 +975,7 @@
             "url": "{{baseUrl}}/transfers",
             "body": {
               "mode": "raw",
-              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":50000}",
+              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":50000,\"otp\":\"123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -717,7 +990,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 422', () => pm.response.to.have.status(422));",
-                  "pm.test('INSUFFICIENT_FUNDS', () => pm.expect(pm.response.json().error.code).to.eql('INSUFFICIENT_FUNDS'));"
+                  "pm.test('INSUFFICIENT_FUNDS', () => pm.expect(pm.response.json().error.code).to.eql('INSUFFICIENT_FUNDS'));",
+                  "pm.test('amount field error', () => pm.expect(pm.response.json().error.fields.amount).to.be.a('string'));"
                 ]
               }
             }
@@ -736,7 +1010,7 @@
             "url": "{{baseUrl}}/transfers",
             "body": {
               "mode": "raw",
-              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"{{accountNumber}}\",\"recipient_name\":\"Alex Santos\",\"amount\":1}",
+              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"{{accountNumber}}\",\"recipient_name\":\"Alex Santos\",\"amount\":1,\"otp\":\"123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -770,7 +1044,7 @@
             "url": "{{baseUrl}}/transfers",
             "body": {
               "mode": "raw",
-              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":-5}",
+              "raw": "{\"source_account_id\":{{accountId}},\"recipient_account\":\"1024783456001234\",\"recipient_name\":\"Maria Santos\",\"amount\":-5,\"otp\":\"123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -829,6 +1103,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('billers carry category_name', () => pm.expect(pm.response.json().data[0]).to.have.property('category_name'));",
                   "pm.collectionVariables.set('billerId', pm.response.json().data.find(b => b.name === 'Meralco').biller_id);"
                 ]
               }
@@ -862,7 +1137,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('receipt is wrapped in transaction', () => pm.expect(pm.response.json().data.transaction).to.have.property('transaction_id'));"
                 ]
               }
             }
@@ -897,6 +1173,40 @@
                 "exec": [
                   "pm.test('status 422', () => pm.response.to.have.status(422));",
                   "pm.test('INVALID_REFERENCE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_REFERENCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing biller",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bill-payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":{{accountId}},\"biller_id\":999999,\"account_reference\":\"1234567890\",\"amount\":10}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('BILLER_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('BILLER_NOT_FOUND'));"
                 ]
               }
             }
@@ -939,7 +1249,7 @@
             "url": "{{baseUrl}}/savings-goals",
             "body": {
               "mode": "raw",
-              "raw": "{\"account_id\":{{accountId}},\"name\":\"Postman Goal\",\"target_amount\":100}",
+              "raw": "{\"account_id\":{{accountId}},\"name\":\"Postman Goal\",\"target_amount\":100,\"target_date\":\"{{futureDate}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -948,6 +1258,16 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); d.setDate(d.getDate() + 30);",
+                  "pm.collectionVariables.set('futureDate', d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -987,7 +1307,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('returns transaction and goal', () => { pm.expect(d).to.have.property('transaction'); pm.expect(d).to.have.property('goal'); });"
                 ]
               }
             }
@@ -1041,6 +1363,26 @@
           "request": {
             "method": "GET",
             "header": [],
+            "url": "{{baseUrl}}/transactions?type=transfer&page=1&limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('meta.limit is 20 when paged', () => pm.expect(pm.response.json().meta.limit).to.eql(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transactions (all rows, no page)",
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": "{{baseUrl}}/transactions?type=transfer"
           },
           "event": [
@@ -1049,7 +1391,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('plain list without page/limit', () => pm.expect(pm.response.json().data).to.be.an('array'));"
                 ]
               }
             }
@@ -1252,7 +1595,113 @@
       ]
     },
     {
-      "name": "10 Logout",
+      "name": "10 Sessions",
+      "item": [
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().data;",
+                  "pm.test('exactly one current session', () => pm.expect(list.filter(s => s.is_current)).to.have.length(1));",
+                  "pm.collectionVariables.set('sessionId', list.find(s => s.is_current).session_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "End current session (blocked)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{sessionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('CURRENT_SESSION', () => pm.expect(pm.response.json().error.code).to.eql('CURRENT_SESSION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "End missing session",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('SESSION_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('SESSION_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "End all other sessions",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/sessions?exclude_current=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns revoked count', () => pm.expect(pm.response.json().data.revoked).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Still signed in after revoking others",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Logout",
       "item": [
         {
           "name": "Logout",

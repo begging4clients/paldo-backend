@@ -391,16 +391,6 @@
       "post": {
         "operationId": "AuthController_logout",
         "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LogoutDto"
-              }
-            }
-          }
-        },
         "responses": {
           "204": {
             "description": ""
@@ -437,6 +427,70 @@
         },
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/sessions": {
+      "get": {
+        "operationId": "SessionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Sessions"
+        ]
+      },
+      "delete": {
+        "operationId": "SessionsController_revokeOthers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/api/sessions/{id}": {
+      "delete": {
+        "operationId": "SessionsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Sessions"
         ]
       }
     },
@@ -1496,17 +1550,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Biller"
-                  }
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1533,14 +1577,7 @@
         },
         "responses": {
           "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1568,17 +1605,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Biller"
-                  }
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1605,14 +1632,7 @@
         },
         "responses": {
           "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1640,14 +1660,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1683,14 +1696,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1744,14 +1750,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -1787,14 +1786,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Biller"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -2563,7 +2555,7 @@
           },
           "phone": {
             "type": "string",
-            "pattern": "^09\\d{9}$",
+            "pattern": "^[0-9+()\\-\\s]{7,20}$",
             "example": "09171234567"
           },
           "date_of_birth": {
@@ -2649,7 +2641,7 @@
           },
           "phone": {
             "type": "string",
-            "pattern": "^09\\d{9}$",
+            "pattern": "^[0-9+()\\-\\s]{7,20}$",
             "example": "09171234567"
           },
           "date_of_birth": {
@@ -2703,14 +2695,6 @@
         "required": [
           "refresh_token"
         ]
-      },
-      "LogoutDto": {
-        "type": "object",
-        "properties": {
-          "refresh_token": {
-            "type": "string"
-          }
-        }
       },
       "ForgotPasswordDto": {
         "type": "object",
@@ -3060,7 +3044,7 @@
           },
           "account_number": {
             "type": "string",
-            "pattern": "^\\d{10,16}$",
+            "pattern": "^\\d{8,16}$",
             "example": "1024783456001234"
           },
           "bank_name": {
@@ -3092,7 +3076,7 @@
           },
           "account_number": {
             "type": "string",
-            "pattern": "^\\d{10,16}$",
+            "pattern": "^\\d{8,16}$",
             "example": "1024783456001234"
           },
           "bank_name": {
@@ -3216,11 +3200,11 @@
             "type": "string"
           },
           "status": {
+            "type": "string",
             "enum": [
               "active",
               "inactive"
-            ],
-            "type": "string"
+            ]
           }
         },
         "required": [
@@ -3713,7 +3697,7 @@
           },
           "recipient_account": {
             "type": "string",
-            "pattern": "^\\d{10,16}$",
+            "pattern": "^\\d{8,16}$",
             "example": "1024783456001234"
           },
           "recipient_name": {
@@ -3767,8 +3751,8 @@
           },
           "name": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 100,
+            "minLength": 1,
+            "maxLength": 60,
             "example": "New Laptop"
           },
           "target_amount": {
@@ -3802,8 +3786,8 @@
           },
           "name": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 100,
+            "minLength": 1,
+            "maxLength": 60,
             "example": "New Laptop"
           },
           "target_amount": {
