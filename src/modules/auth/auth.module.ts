@@ -10,6 +10,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UserSession } from './entities/user-session.entity';
 import { JwtStrategy } from './jwt.strategy';
+import { SessionsController } from './sessions.controller';
 
 @Module({
   imports: [
@@ -30,7 +31,7 @@ import { JwtStrategy } from './jwt.strategy';
     }),
     TypeOrmModule.forFeature([User, UserSession]),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, SessionsController],
   providers: [AuthService, JwtStrategy],
 })
 export class AuthModule {}
