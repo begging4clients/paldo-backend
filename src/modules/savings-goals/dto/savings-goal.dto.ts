@@ -20,6 +20,7 @@ const trim = ({ value }: { value: unknown }) =>
 
 export class CreateGoalDto {
   @ApiProperty({ example: 2 })
+  @Type(() => Number)
   @IsInt()
   account_id!: number;
 
@@ -69,6 +70,7 @@ export class ContributeDto {
   // sent by the frontend; must be the goal's own account
   @ApiPropertyOptional({ example: 2 })
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   account_id?: number;
 }
