@@ -14,6 +14,9 @@ import { BillCategory } from './entities/bill-category.entity';
 import { BillPayment } from './entities/bill-payment.entity';
 import { Biller } from './entities/biller.entity';
 
+// what the app receives: the biller plus its category name as plain text
+const show = (b: Biller) => ({ ...b, category_name: b.category.name });
+
 @Injectable()
 export class BillersService {
   constructor(
@@ -53,22 +56,27 @@ export class BillersService {
 
   // ---------- billers ----------
 
-  listBillers(role: string, dto: ListBillersDto) {
-    return this.billers.find({
-      where: {
-        ...(dto.category_id ? { category_id: dto.category_id } : {}),
-        ...(role === 'admin' ? {} : { status: 'active' as const }),
-      },
+  // everyone sees every biller; the app greys out the inactive ones
+  async listBillers(dto: ListBillersDto) {
+    const rows = await this.billers.find({
+      where: dto.category_id ? { category_id: dto.category_id } : {},
       order: { name: 'ASC' },
     });
+    return rows.map(show);
   }
 
-  async findBiller(id: number, role = 'admin') {
+  // the biller as stored (used when paying)
+  async findBiller(id: number) {
     const biller = await this.billers.findOneBy({ biller_id: id });
-    if (!biller || (role !== 'admin' && biller.status !== 'active')) {
-      throw this.notFound('Biller');
+    if (!biller) {
+      throw new AppException(404, 'BILLER_NOT_FOUND', 'Biller not found.');
     }
     return biller;
+  }
+
+  // the biller as the app sees it
+  async getBiller(id: number) {
+    return show(await this.findBiller(id));
   }
 
   async createBiller(dto: CreateBillerDto) {
@@ -81,7 +89,7 @@ export class BillersService {
         max_amount: dto.max_amount.toFixed(2),
       }),
     );
-    return this.findBiller(saved.biller_id);
+    return this.getBiller(saved.biller_id);
   }
 
   async updateBiller(id: number, dto: UpdateBillerDto) {
@@ -103,7 +111,7 @@ export class BillersService {
         max_amount: max.toFixed(2),
       },
     );
-    return this.findBiller(id);
+    return this.getBiller(id);
   }
 
   async removeBiller(id: number) {

@@ -26,8 +26,15 @@ export class BillPaymentsService {
   ) {}
 
   async pay(userId: number, dto: CreateBillPaymentDto) {
-    // 404 if the biller is inactive
-    const biller = await this.billers.findBiller(dto.biller_id, 'customer');
+    // 404 BILLER_NOT_FOUND if it doesn't exist, 409 if it is switched off
+    const biller = await this.billers.findBiller(dto.biller_id);
+    if (biller.status !== 'active') {
+      throw new AppException(
+        409,
+        'BILLER_UNAVAILABLE',
+        `${biller.name} is not available right now.`,
+      );
+    }
 
     if (!new RegExp(biller.reference_pattern).test(dto.account_reference)) {
       throw new AppException(
