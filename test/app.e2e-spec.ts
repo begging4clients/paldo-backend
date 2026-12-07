@@ -125,4 +125,29 @@ describe('PALDO API (e2e)', () => {
       .auth(alex, bearer)
       .send({ ...maria, source_account_id: accountId, amount: '10.00' })
       .expect(201));
+
+  it('rejects a deposit with a wrong password (422, not 401)', async () => {
+    const res = await api()
+      .post(`/api/accounts/${accountId}/deposit`)
+      .auth(alex, bearer)
+      .send({ amount: '100.00', description: 'Cash-in', password: 'wrong' })
+      .expect(422);
+    expect((res.body as Body).error.code).toBe('INVALID_PASSWORD');
+    expect((res.body as Body).error.fields).toHaveProperty('password');
+  });
+
+  it('deposits with the right password', async () => {
+    const res = await api()
+      .post(`/api/accounts/${accountId}/deposit`)
+      .auth(alex, bearer)
+      .send({
+        amount: '100.00',
+        description: 'Cash-in',
+        method: 'bank',
+        funding_detail: null,
+        password: 'Demo@12345',
+      })
+      .expect(201);
+    expect((res.body as Body).data.transaction.type).toBe('deposit');
+  });
 });

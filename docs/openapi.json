@@ -446,14 +446,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -480,14 +473,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "security": [
@@ -2051,6 +2037,82 @@
         ]
       }
     },
+    "/api/accounts/{id}/deposit": {
+      "post": {
+        "operationId": "CashController_depositToAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountCashDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Deposits and withdrawals"
+        ]
+      }
+    },
+    "/api/accounts/{id}/withdraw": {
+      "post": {
+        "operationId": "CashController_withdrawFromAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountCashDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Deposits and withdrawals"
+        ]
+      }
+    },
     "/api/notifications": {
       "get": {
         "operationId": "NotificationsController_list",
@@ -3537,6 +3599,44 @@
         "required": [
           "account_id",
           "amount"
+        ]
+      },
+      "AccountCashDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50000,
+            "example": 1000
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Cash-in at branch"
+          },
+          "method": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "bank"
+          },
+          "funding_detail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "BDO ****1234"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 72,
+            "example": "Demo@12345"
+          }
+        },
+        "required": [
+          "amount",
+          "password"
         ]
       },
       "Notification": {
