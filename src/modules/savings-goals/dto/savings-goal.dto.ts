@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
+import { IsFutureDate } from '../../../common/utils/is-future-date';
 import {
   IsDateString,
   IsIn,
@@ -25,7 +26,7 @@ export class CreateGoalDto {
   @ApiProperty({ example: 'New Laptop' })
   @Transform(trim)
   @IsString()
-  @Length(2, 100)
+  @Length(1, 60, { message: 'Goal name must be 1–60 characters.' })
   name!: string;
 
   @ApiProperty({ example: 1000 })
@@ -38,6 +39,7 @@ export class CreateGoalDto {
   @ApiPropertyOptional({ example: '2027-06-30' })
   @IsOptional()
   @IsDateString()
+  @IsFutureDate()
   target_date?: string;
 
   @ApiPropertyOptional({ example: 'blue' })

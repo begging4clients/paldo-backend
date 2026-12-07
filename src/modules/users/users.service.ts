@@ -86,6 +86,23 @@ export class UsersService {
             'Current password is incorrect.',
           );
     }
+    if (dto.new_password === dto.current_password) {
+      throw frontendStyle
+        ? new AppException(
+            422,
+            'VALIDATION_ERROR',
+            'Please review the highlighted fields.',
+            {
+              new_password:
+                'Choose a password different from your current one.',
+            },
+          )
+        : this.fieldError(
+            400,
+            'new_password',
+            'Choose a password different from your current one.',
+          );
+    }
     const rounds = Number(process.env.BCRYPT_ROUNDS) || 10;
     const password_hash = await bcrypt.hash(dto.new_password, rounds);
 
