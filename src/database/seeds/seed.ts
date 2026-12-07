@@ -124,10 +124,10 @@ async function run() {
 
     // 4. bill categories and billers
     const cats = [
-      ['Electricity', 'zap'],
-      ['Water', 'droplet'],
-      ['Internet', 'wifi'],
-      ['Mobile Load', 'smartphone'],
+      ['Electricity', '⚡'],
+      ['Water', '◉'],
+      ['Internet', '⌁'],
+      ['Mobile Load', '▣'],
     ];
     const catId: Record<string, number> = {};
     for (const [name, icon] of cats) {
