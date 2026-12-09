@@ -1,6 +1,6 @@
 # PALDO Digital Banking: Backend
 
-REST API for the PALDO digital banking system (ITE 18 Final project). Built with NestJS, TypeORM and PostgreSQL.
+REST API for the PALDO digital banking system (ITE 18 Final Project). Built with NestJS, TypeORM and PostgreSQL.
 
 - Live API: https://paldo-backend.onrender.com/api
 - Swagger (interactive docs): https://paldo-backend.onrender.com/docs
@@ -135,4 +135,4 @@ Render builds with `npm ci --include=dev && npm run build` and starts with `npm 
 
 ## Authors
 
-Dea Atega & Stu Brycir RH Monding
+Dea Atega  |   Stu Brycir RH Monding
