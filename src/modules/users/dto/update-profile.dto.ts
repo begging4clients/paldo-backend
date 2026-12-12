@@ -27,6 +27,14 @@ export class UpdateProfileDto {
   @MaxLength(150)
   email?: string;
 
+  @ApiPropertyOptional({ example: 'juan_dc' })
+  @Transform(lower)
+  @ValidateIf((_, value) => value !== undefined)
+  @Matches(/^[a-z0-9_.]{4,50}$/, {
+    message: 'Username must be 4–50 letters, numbers, _ or .',
+  })
+  username?: string;
+
   @ApiPropertyOptional({ example: '09171234567' })
   @IsOptional()
   @Matches(/^[0-9+()\-\s]{7,20}$/, {

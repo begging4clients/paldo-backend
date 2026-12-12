@@ -51,12 +51,32 @@ export class UsersService {
         'You must be at least 18 years old.',
       );
     }
+
+    // email and username must stay unique; report every clash at once
+    const taken: Record<string, string> = {};
     if (dto.email) {
       const clash = await this.users.findOne({ where: { email: dto.email } });
       if (clash && clash.user_id !== userId) {
-        throw this.fieldError(409, 'email', 'Email already taken.');
+        taken.email = 'Email already taken.';
       }
     }
+    if (dto.username) {
+      const clash = await this.users.findOne({
+        where: { username: dto.username },
+      });
+      if (clash && clash.user_id !== userId) {
+        taken.username = 'Username already taken.';
+      }
+    }
+    if (Object.keys(taken).length) {
+      throw new AppException(
+        409,
+        'VALIDATION_ERROR',
+        'Please review the highlighted fields.',
+        taken,
+      );
+    }
+
     // keep only the fields that were actually sent
     const changes: UpdateProfileDto = Object.fromEntries(
       Object.entries(dto).filter(([, value]) => value !== undefined),

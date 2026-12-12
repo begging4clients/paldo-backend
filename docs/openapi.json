@@ -2553,6 +2553,11 @@
             "maxLength": 150,
             "format": "email"
           },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.]{4,50}$",
+            "example": "juan_dc"
+          },
           "phone": {
             "type": "string",
             "pattern": "^[0-9+()\\-\\s]{7,20}$",
