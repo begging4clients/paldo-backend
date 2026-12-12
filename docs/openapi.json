@@ -2560,7 +2560,7 @@
           },
           "phone": {
             "type": "string",
-            "pattern": "^[0-9+()\\-\\s]{7,20}$",
+            "pattern": "^09\\d{9}$",
             "example": "09171234567"
           },
           "date_of_birth": {
@@ -2646,7 +2646,7 @@
           },
           "phone": {
             "type": "string",
-            "pattern": "^[0-9+()\\-\\s]{7,20}$",
+            "pattern": "^09\\d{9}$",
             "example": "09171234567"
           },
           "date_of_birth": {

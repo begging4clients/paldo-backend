@@ -10,7 +10,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { lower } from '../../../common/utils/transforms';
+import { lower, phMobile } from '../../../common/utils/transforms';
 
 export class RegisterDto {
   @ApiProperty({ example: 'Juan Dela Cruz' })
@@ -41,9 +41,10 @@ export class RegisterDto {
   password!: string;
 
   @ApiPropertyOptional({ example: '09171234567' })
+  @Transform(phMobile)
   @IsOptional()
-  @Matches(/^[0-9+()\-\s]{7,20}$/, {
-    message: 'Enter a valid phone number (7–20 digits, spaces, + or -).',
+  @Matches(/^09\d{9}$/, {
+    message: 'Enter a valid PH mobile number (e.g. 09171234567).',
   })
   phone?: string;
 

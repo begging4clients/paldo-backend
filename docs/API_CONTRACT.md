@@ -41,7 +41,7 @@ Logout ends only the device that sent the request.
 3. **Deposit and withdraw:** simulated cash-in and cash-out.
 4. **Notifications:** supported.
 5. **CORS:** `CORS_ORIGINS` lists the allowed frontend URLs (`http://localhost:3000` locally, plus the Vercel URL).
-6. **Phone format:** 7 to 20 characters from digits, spaces, `+`, `(`, `)` and `-`.
+6. **Phone format:** a Philippine mobile number: `09XXXXXXXXX`, `+639XXXXXXXXX` or `639XXXXXXXXX`. Spaces, dashes and brackets are allowed while typing. It is saved as `09XXXXXXXXX`. Landline numbers are not accepted.
 7. **Beneficiary and recipient account numbers:** 8 to 16 digits.
 8. **Transfer one-time code (simulated):** if the server has `DEMO_OTP` set, a transfer must send `otp` equal to it (else 422 `INVALID_OTP`). If `DEMO_OTP` is not set, `otp` is accepted and ignored. No real code is sent anywhere.
 9. **Wrong password on re-check routes** (deposit, withdraw, change password) returns 422 `INVALID_PASSWORD`, never 401, so the frontend is not logged out.
